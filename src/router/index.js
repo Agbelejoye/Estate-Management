@@ -16,14 +16,51 @@ const router = createRouter({
       // this generates a separate chunk (About.[hash].js) for this route
       // which is lazy-loaded when the route is visited.
       component: () => import('../views/AboutView.vue'),
-
     },
     {
       path: '/contact',
       name: 'contact',
       component: () => import('../views/ContactView.vue'),
     },
+    {
+      path: '/agents',
+      name: 'agents',
+      component: () => import('../views/AgentView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/sales',
+      name: 'sales',
+      component: () => import('../views/SalesView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/login',
+      name: 'login',
+      component: () => import('../views/Login.vue'),
+    },
+    {
+      path: '/signup',
+      name: 'signup',
+      component: () => import('../views/SignUp.vue'),
+    },
   ],
+})
+
+function isAuthenticated() {
+  try {
+    const token = localStorage.getItem('authToken')
+    return Boolean(token)
+  } catch (e) {
+    return false
+  }
+}
+
+router.beforeEach((to) => {
+  if (to.meta && to.meta.requiresAuth && !isAuthenticated()) {
+    return { name: 'login', query: { reason: 'auth' } }
+  }
+  return true
 })
 
 export default router
