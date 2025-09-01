@@ -10,6 +10,7 @@
             <router-link to="/" class="nav-link">Home</router-link>
             <router-link to="/about" class="nav-link">About</router-link>
             <router-link to="/agents" class="nav-link router-link-active">Agents</router-link>
+            <router-link to="/sales" class="nav-link">Sales</router-link>
             <router-link to="/contact" class="nav-link">Contact</router-link>
           </nav>
           <div class="header-actions">
@@ -44,6 +45,9 @@
               class="mobile-nav-link router-link-active"
               @click="closeMobileMenu"
               >Agents</router-link
+            >
+            <router-link to="/sales" class="mobile-nav-link" @click="closeMobileMenu"
+              >Sales</router-link
             >
             <router-link to="/contact" class="mobile-nav-link" @click="closeMobileMenu"
               >Contact</router-link
@@ -100,7 +104,10 @@
                 <p class="location"><i class="fas fa-map-marker-alt"></i> {{ p.location }}</p>
                 <div class="row">
                   <span class="price">${{ p.price }}</span>
-                  <button class="btn btn-primary" @click="addToCart(p)">Add to Cart</button>
+                  <div style="display: flex; gap: 0.5rem">
+                    <button class="btn btn-primary" @click="addToCart(p)">Add to Cart</button>
+                    <button class="btn btn-secondary" @click="buyNow(p)">Buy Now</button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -231,9 +238,67 @@ const toggleCart = () => {
   isCartOpen.value = !isCartOpen.value
 }
 
-const checkout = () => {
+async function getSwal() {
+  try {
+    const { default: Swal } = await import('https://cdn.skypack.dev/sweetalert2')
+    return Swal
+  } catch (e) {
+    return null
+  }
+}
+
+const buyNow = async (p) => {
+  const Swal = await getSwal()
+  if (Swal) {
+    const res = await Swal.fire({
+      title: 'Confirm purchase',
+      html: `<div style="text-align:left"><strong>${p.title}</strong><br/><span style=\"color:#6b7280\">${p.location}</span><br/><strong>$${p.price}</strong></div>`,
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: 'Yes, buy it',
+      cancelButtonText: 'Cancel',
+    })
+    if (res.isConfirmed) {
+      await Swal.fire({
+        icon: 'success',
+        title: 'Purchased!',
+        text: `${p.title} bought successfully.`,
+        timer: 1500,
+        showConfirmButton: false,
+      })
+    }
+    return
+  }
+  if (confirm(`Buy ${p.title} for $${p.price}?`)) alert('Purchased!')
+}
+
+const checkout = async () => {
   if (!cartItems.value.length) return
-  alert(`Purchase successful! Total paid: $${total.value}`)
+  const Swal = await getSwal()
+  const summary = cartItems.value
+    .map((i) => `${i.title} x${i.qty} - $${i.price * i.qty}`)
+    .join('<br/>')
+  if (Swal) {
+    const res = await Swal.fire({
+      title: 'Confirm checkout',
+      html: `<div style="text-align:left">${summary}<hr/><strong>Total: $${total.value}</strong></div>`,
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: 'Pay now',
+      cancelButtonText: 'Cancel',
+    })
+    if (!res.isConfirmed) return
+    await Swal.fire({
+      icon: 'success',
+      title: 'Payment successful',
+      text: `Total paid: $${total.value}`,
+      timer: 1600,
+      showConfirmButton: false,
+    })
+  } else {
+    if (!confirm(`Confirm checkout for total $${total.value}?`)) return
+    alert('Payment successful')
+  }
   cartItems.value = []
   isCartOpen.value = false
 }

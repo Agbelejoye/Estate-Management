@@ -13,7 +13,7 @@
           <nav class="nav-menu desktop-nav">
             <router-link to="/" class="nav-link">Home</router-link>
             <router-link to="/about" class="nav-link">About</router-link>
-            <router-link to="/how-it-works" class="nav-link">How it Works</router-link>
+            <!-- <router-link to="/how-it-works" class="nav-link">How it Works</router-link> -->
             <router-link to="/agents" class="nav-link">Agents</router-link>
             <router-link to="/sales" class="nav-link">Sales</router-link>
           </nav>
@@ -233,7 +233,7 @@
                 </div>
               </div>
             </div>
-            <div class="member-info">
+            <!-- <div class="member-info">
               <h4>Sarah Johnson</h4>
               <p class="member-role">Chief Operating Officer</p>
               <p class="member-bio">Expert in streamlining processes and ensuring customer satisfaction at every touchpoint.</p>
@@ -248,7 +248,7 @@
                   <a href="#" class="social-link"><i class="fab fa-github"></i></a>
                 </div>
               </div>
-            </div>
+            </div> -->
             <div class="member-info">
               <h4>Michael Chen</h4>
               <p class="member-role">Chief Technology Officer</p>
